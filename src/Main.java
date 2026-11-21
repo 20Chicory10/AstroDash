@@ -10,6 +10,7 @@
 * Version: 2026-11-20
 */
 
+import java.io.FileNotFoundException;
 import java.util.ArrayList;
 
 /**
@@ -63,5 +64,17 @@ public class Main {
 		String[][] tableData = db.getLaunchesAsArray(spacex);
 		System.out.println("Rows: " + tableData.length + ", Columns: " + tableData[0].length);
 		System.out.println("Row 0: " + tableData[0][0] + " | " + tableData[0][1] + " | " + tableData[0][2] + " | " + tableData[0][3]);
+		
+//		
+		System.out.println("\n=== CSV MANAGER CHECK ===");
+		try
+		{
+			CSVManager.loadFromCSV("Space_Corrected.csv", db);
+			System.out.println("Loaded: " + db.getAllLaunches().size());
+		}
+		catch (FileNotFoundException e)
+		{
+			System.err.println("CSV file not found: " + e);
+		}
 	}
 }
