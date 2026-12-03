@@ -7,7 +7,7 @@
 * Java, Java, Java: Object-Oriented Problem Solving
 * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
 * 
-* Version: 2026-11-18
+* Version: 2026-12-02
 */
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -17,6 +17,7 @@ import java.io.FileNotFoundException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
+import java.util.List;
 import java.util.ArrayList;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -133,5 +134,70 @@ class CSVManagerTest
 	{
 		assertThrows(FileNotFoundException.class,
 				() -> CSVManager.loadFromCSV("no_such_file.csv", db));
+	}
+	
+	// Builds a small list of launches to export
+	private ArrayList<Launch> sampleLaunches()
+	{
+		ArrayList<Launch> list = new ArrayList<Launch>();
+		list.add(new Launch("2020-05-30", "SpaceX", "Falcon 9", "Success",
+				"LC-39A, KSC", 50.0, "Crew Dragon Demo-2"));
+		list.add(new Launch("2021-02-02", "SpaceX", "Starship SN9", "Failure",
+				"Boca Chica, TX", 2.0, "Flight Test"));
+		return list;
+	}
+
+	@Test
+	void exportWritesOneLinePerLaunch() throws Exception
+	{
+		ArrayList<Launch> list = sampleLaunches();
+		String path = tempDir.resolve("export.txt").toString();
+
+		boolean saved = CSVManager.exportToFile(list, path);
+
+		assertTrue(saved);
+		List<String> lines = Files.readAllLines(Path.of(path));
+		assertEquals(2, lines.size());
+		assertEquals(list.get(0).toString(), lines.get(0));
+		assertEquals(list.get(1).toString(), lines.get(1));
+	}
+
+	@Test
+	void exportTwiceOverwritesInsteadOfAppending() throws Exception
+	{
+		String path = tempDir.resolve("export.txt").toString();
+
+		// First export: two launches
+		CSVManager.exportToFile(sampleLaunches(), path);
+
+		// Second export: just one launch
+		ArrayList<Launch> smaller = new ArrayList<Launch>();
+		smaller.add(sampleLaunches().get(1));
+		CSVManager.exportToFile(smaller, path);
+
+		// File should hold only the second export
+		List<String> lines = Files.readAllLines(Path.of(path));
+		assertEquals(1, lines.size());
+		assertEquals(smaller.get(0).toString(), lines.get(0));
+	}
+
+	@Test
+	void exportToInvalidPathReturnsFalse()
+	{
+		// The folder "no_such_folder" does not exist, so the file cannot be created
+		String badPath = tempDir.resolve("no_such_folder").resolve("export.txt").toString();
+
+		assertFalse(CSVManager.exportToFile(sampleLaunches(), badPath));
+	}
+
+	@Test
+	void exportEmptyListCreatesEmptyFile() throws Exception
+	{
+		String path = tempDir.resolve("empty.txt").toString();
+
+		boolean saved = CSVManager.exportToFile(new ArrayList<Launch>(), path);
+
+		assertTrue(saved);
+		assertEquals(0, Files.readAllLines(Path.of(path)).size());
 	}
 }

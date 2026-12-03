@@ -1,21 +1,13 @@
 /**
 * Lead Author(s):
-* @author Clem; student ID
-* @author Full name; student ID
-* <<Add additional lead authors here>>
-*
-* Other Contributors:
-* Full name; student ID or contact information if not in class
-* <<Add additional contributors (mentors, tutors, friends) here, with contact information>>
-*
+* @author Clementine Cota
+**
 * References:
 * Morelli, R., & Walde, R. (2016).
 * Java, Java, Java: Object-Oriented Problem Solving
 * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
-*
-* <<Add more references here>>
-*
-* Version: 2026-11-17
+**
+* Version: 2026-12-02
 */
 
 import java.io.File;
@@ -27,19 +19,24 @@ import java.util.ArrayList;
 import java.util.Scanner;
 
 /**
- * Purpose: The reponsibility of CSVManager is ...
+ * Purpose: The responsibility of CSVManager is to read launch data from a CSV file
+ * into a LaunchDatabase and to write lists of launches out to a text file.
  *
- * CSVManager is-a ...
- * CSVManager is ...
+ * CSVManager is-a Object
+ * CSVManager is a file I/O utility that uses LaunchDatabase and Launch
  */
 public class CSVManager
 {
+	/**
+	 * Purpose: Constructs a CSVManager. (No fields to initialize.)
+	 */
 	public CSVManager()
 	{
 	}
 	
 	/**
 	 * Purpose: Reads a launch CSV file and adds each valid row to the database.
+	 * Rows that are malformed (too few fields or an unreadable cost) are skipped.
 	 * @param fileName The path of the CSV file.
 	 * @param db The LaunchDatabase to fill.
 	 * @throws FileNotFoundException if the file does not exist.
@@ -50,18 +47,22 @@ public class CSVManager
 
 		try
 		{
+//			Skip the header row (guarded in case the file is empty)
 			if (fileScanner.hasNextLine())
 			{
 				fileScanner.nextLine(); // skips the header row
 			}
 
+//			Read the rest of the file one row at a time
 			while (fileScanner.hasNextLine())
 			{
 				String line = fileScanner.nextLine();
 				String[] fields = splitCSVLine(line);
 
+//				Inner try/catch so one bad row is skipped instead of stopping the whole load
 				try
 				{
+//					Pick out the needed columns (indexes 0 and 1 are row numbers and are ignored)
 					String org = fields[2].trim();
 					String location = fields[3].trim();
 					String date = fields[4].trim();
@@ -69,6 +70,7 @@ public class CSVManager
 					String status = fields[8].trim();
 
 					// The detail column looks like "Falcon 9 Block 5 | Starlink V1 L9"
+//					Split it into rocket (before the bar) and payload (after the bar)
 					String rocket = detail;
 					String payload = "Unknown";
 					int bar = detail.indexOf(" | ");
@@ -79,6 +81,7 @@ public class CSVManager
 					}
 
 					// Cost can be blank or contain commas like "1,160.0"
+//					Remove commas before parsing; a blank cost defaults to 0.0
 					String costText = fields[7].trim().replace(",", "");
 					double cost = 0.0;
 					if (!costText.isEmpty())
@@ -90,12 +93,14 @@ public class CSVManager
 				}
 				catch (ArrayIndexOutOfBoundsException | NumberFormatException e)
 				{
+//					Too few fields or a cost that is not a number
 					System.err.println("Skipping bad row: " + line);
 				}
 			}
 		}
 		finally
 		{
+//			Always close the Scanner, even if something goes wrong
 			fileScanner.close();
 		}
 	}
@@ -108,9 +113,10 @@ public class CSVManager
 	private static String[] splitCSVLine(String line)
 	{
 		ArrayList<String> fields = new ArrayList<String>();
-		StringBuilder current = new StringBuilder();
-		boolean insideQuotes = false;
+		StringBuilder current = new StringBuilder(); // the field being built
+		boolean insideQuotes = false; // true while between a pair of quotes
 
+//		Go through the line one character at a time
 		for (int i = 0; i < line.length(); i++)
 		{
 			char c = line.charAt(i);
@@ -119,13 +125,14 @@ public class CSVManager
 			{
 				insideQuotes = !insideQuotes; // quote itself is not kept
 			}
-			else if (c == ',' && !insideQuotes)
+			else if (c == ',' && !insideQuotes) 
 			{
 				fields.add(current.toString()); // field finished
 				current = new StringBuilder();
 			}
 			else
 			{
+//				Normal character, or a comma inside quotes: part of the current field
 				current.append(c);
 			}
 		}
@@ -134,17 +141,41 @@ public class CSVManager
 		return fields.toArray(new String[0]);
 	}
 	
-	public void exportToFile(ArrayList<Launch> list, String filename)
+	/**
+	 * Purpose: Writes a list of launches to a text file, one launch per line.
+	 * If the file already exists, it is overwritten. If the file cannot be
+	 * written, an error message is printed.
+	 * @param list The Launch objects to write.
+	 * @param filename The path of the text file to write to.
+	 * @return true if the file was written successfully, false otherwise.
+	 */
+	static boolean exportToFile(ArrayList<Launch> list, String filename)
 	{
+//		Declared before the try so the finally block can see it
+		PrintWriter outputFileWriter = null;
 		try
 		{
-			PrintWriter outputFileWriter = new PrintWriter(new FileWriter(new File(filename), true));	
-			outputFileWriter.println(list);
-			outputFileWriter.close();
+//			No 'true' in FileWriter, so each export replaces the old file
+			outputFileWriter = new PrintWriter(new FileWriter(new File(filename)));	
+			for(int i = 0; i < list.size(); i++)
+			{
+				outputFileWriter.println(list.get(i)); // uses Launch's toString
+			}
+			return true;
 		}
 		catch (IOException | NullPointerException e)
 		{
+//			Bad path, unwritable file, or a null list/filename
 			System.err.println("Can't write to file " + e);
+			return false;
+		}
+		finally
+		{
+//			Close the writer if it was opened, even if an error happened
+			if (outputFileWriter != null)
+			{
+				outputFileWriter.close();				
+			}
 		}
 	}
 }
