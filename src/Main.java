@@ -32,6 +32,7 @@ public class Main {
 	public static void main(String[] args) {
 		
 		ArrayList<String> statuses = new ArrayList<String>();
+		ArrayList<String> orgs = new ArrayList<String>();
 		LaunchDatabase db = new LaunchDatabase();
 		
 		try
@@ -51,10 +52,22 @@ public class Main {
 				}
 			}
 			System.out.println("Statuses: " + statuses);
+			
+			for(int i = 0; i < all.size(); i++)
+			{
+				String org = all.get(i).getOrg();
+				if(!orgs.contains(org))
+				{
+					orgs.add(org);
+				}
+			}
+
 		}
 		catch (FileNotFoundException e)
 		{
 			System.err.println("CSV file not found, " + e);
 		}
+		
+		new DashboardFrame(db, orgs, statuses);
 	}
 }

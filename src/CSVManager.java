@@ -28,7 +28,7 @@ import java.util.Scanner;
 public class CSVManager
 {
 	/**
-	 * Purpose: Constructs a CSVManager. (No fields to initialize.)
+	 * Purpose: Constructs a CSVManager. (No fields to initialize)
 	 */
 	public CSVManager()
 	{
