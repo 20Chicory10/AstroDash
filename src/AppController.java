@@ -35,7 +35,9 @@ import javax.swing.event.ListSelectionListener;
  */
 public class AppController implements ActionListener, ListSelectionListener
 {
+	/** The model: every loaded launch. */
 	private LaunchDatabase db;
+	/** The view: the dashboard window. */
 	private DashboardFrame frame;
 
 	/**

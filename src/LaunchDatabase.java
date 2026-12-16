@@ -1,13 +1,17 @@
 /**
 * Lead Author(s):
 * @author Clementine Cota
-**
+*
+* Other Contributors:
+* Claude (AI coding assistant by Anthropic): code audit, refactoring, and
+* documentation help during Week 6. See AI_LOG.md for the prompts used.
+*
 * References:
 * Morelli, R., & Walde, R. (2016).
 * Java, Java, Java: Object-Oriented Problem Solving
 * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
-**
-* Version: 2026-11-14
+*
+* Version: 2026-12-16
 */
 
 import java.util.ArrayList;

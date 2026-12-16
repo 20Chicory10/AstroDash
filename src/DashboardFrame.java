@@ -58,6 +58,7 @@ import javax.swing.event.ListSelectionListener;
  */
 public class DashboardFrame extends JFrame
 {
+	/** Version number for serialization (required for JFrame subclasses). */
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -81,12 +82,19 @@ public class DashboardFrame extends JFrame
 	 */
 	private static final String NO_VALUE = "-";
 
+	/** The Org dropdown. */
 	private JComboBox<String> orgFilter;
+	/** The Status dropdown. */
 	private JComboBox<String> statusFilter;
+	/** The read-only model holding the table rows. */
 	private LaunchTableModel tableModel;
+	/** The table of launches. */
 	private JTable launchTable;
-	private JTextArea[] detailValues; // one value area per entry in DETAIL_TITLES
+	/** One value area in the details panel per entry in DETAIL_TITLES. */
+	private JTextArea[] detailValues;
+	/** Shows how many launches the table is showing. */
 	private JLabel countLabel;
+	/** The Export Launch Data button. */
 	private JButton exportButton;
 
 	/**

@@ -32,6 +32,13 @@ import javax.swing.SwingUtilities;
 public class Main
 {
 	/**
+	 * Purpose: Prevents Main objects from being created; Main only holds the main method.
+	 */
+	private Main()
+	{
+	}
+
+	/**
 	 * The launch dataset, read from the project folder.
 	 */
 	private static final String DATA_FILE = "Space_Corrected.csv";

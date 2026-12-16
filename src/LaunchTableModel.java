@@ -29,6 +29,7 @@ import javax.swing.table.DefaultTableModel;
  */
 public class LaunchTableModel extends DefaultTableModel
 {
+	/** Version number for serialization (required for DefaultTableModel subclasses). */
 	private static final long serialVersionUID = 1L;
 
 	/**

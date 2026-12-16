@@ -1,13 +1,17 @@
 /**
 * Lead Author(s):
 * @author Clementine Cota
-**
+*
+* Other Contributors:
+* Claude (AI coding assistant by Anthropic): code audit, refactoring, and
+* documentation help during Week 6. See AI_LOG.md for the prompts used.
+*
 * References:
 * Morelli, R., & Walde, R. (2016).
 * Java, Java, Java: Object-Oriented Problem Solving
 * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
-**
-* Version: 2026-11-13
+*
+* Version: 2026-12-16
 */
 
 /**
@@ -20,12 +24,19 @@
  */
 public class Launch
 {
+	/** The date and time of the launch, as written in the dataset. */
 	private String date;
+	/** The organization (company or agency) that ran the launch. */
 	private String org;
+	/** The name of the rocket used. */
 	private String rocket;
+	/** The mission outcome, such as Success or Failure. */
 	private String status;
+	/** The launch site. */
 	private String location;
+	/** The cost of the launch in millions of US dollars (0.0 if not listed). */
 	private double cost;
+	/** What the rocket carried, or "Unknown". */
 	private String payload;
 	
 	/**
@@ -168,7 +179,7 @@ public class Launch
 	}
 	
 	/**
-	 * Purpose: Changes the payload caried by the rocket.
+	 * Purpose: Changes the payload carried by the rocket.
 	 * @param newPayload The new payload description.
 	 */
 	public void setPayload(String newPayload)
