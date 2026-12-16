@@ -1,13 +1,17 @@
 /**
 * Lead Author(s):
 * @author Clementine Cota
-* 
+*
+* Other Contributors:
+* Claude (AI coding assistant by Anthropic): code audit, refactoring, and
+* documentation help during Week 6. See AI_LOG.md for the prompts used.
+*
 * References:
 * Morelli, R., & Walde, R. (2016).
 * Java, Java, Java: Object-Oriented Problem Solving
 * https://open.umn.edu/opentextbooks/textbooks/java-java-java-object-oriented-problem-solving
-* 
-* Version: 2026-12-02
+*
+* Version: 2026-12-16
 */
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -24,6 +28,15 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+/**
+ * Purpose: The responsibility of CSVManagerTest is to verify that CSVManager reads launch
+ * CSV files correctly (quoted commas, blank or comma-formatted costs, bad rows, empty and
+ * missing files) and writes launches to text files (one per line, overwriting, bad paths).
+ * Each test uses temporary files that JUnit deletes afterwards.
+ *
+ * CSVManagerTest is-a Object
+ * CSVManagerTest has-a LaunchDatabase that CSVManager fills during each test
+ */
 class CSVManagerTest
 {
 	@TempDir
@@ -33,13 +46,21 @@ class CSVManagerTest
 	private static final String HEADER =
 			"Unnamed: 0,Unnamed: 0.1,Company Name,Location,Datum,Detail,Status Rocket,Rocket,Status Mission";
 
+	/**
+	 * Purpose: Creates an empty database before each test.
+	 */
 	@BeforeEach
 	void setUp()
 	{
 		db = new LaunchDatabase();
 	}
 
-	// Writes the header plus the given rows to a temp CSV and returns its path
+	/**
+	 * Purpose: Writes the header plus the given rows to a temporary CSV file.
+	 * @param rows The data rows to write after the header.
+	 * @return The path of the new file.
+	 * @throws Exception if the file cannot be written.
+	 */
 	private String writeCSV(String... rows) throws Exception
 	{
 		ArrayList<String> lines = new ArrayList<String>();
@@ -50,6 +71,9 @@ class CSVManagerTest
 		return file.getPath();
 	}
 
+	/**
+	 * Purpose: A valid row with commas inside quotes is split into the right fields, and the detail column is split into rocket and payload.
+	 */
 	@Test
 	void loadsValidRowAndSplitsFieldsCorrectly() throws Exception
 	{
@@ -69,6 +93,9 @@ class CSVManagerTest
 		assertEquals("Success", l.getStatus());
 	}
 
+	/**
+	 * Purpose: A blank cost is stored as 0.0.
+	 */
 	@Test
 	void blankCostBecomesZero() throws Exception
 	{
@@ -80,6 +107,9 @@ class CSVManagerTest
 		assertEquals(0.0, db.getAllLaunches().get(0).getCost(), 0.001);
 	}
 
+	/**
+	 * Purpose: A cost written with a comma, like "1,160.0", is read as 1160.0.
+	 */
 	@Test
 	void costWithCommaIsParsed() throws Exception
 	{
@@ -91,6 +121,9 @@ class CSVManagerTest
 		assertEquals(1160.0, db.getAllLaunches().get(0).getCost(), 0.001);
 	}
 
+	/**
+	 * Purpose: A detail column with no " | " becomes the rocket name, and the payload is "Unknown".
+	 */
 	@Test
 	void rowWithoutPayloadSeparatorUsesUnknownPayload() throws Exception
 	{
@@ -103,6 +136,9 @@ class CSVManagerTest
 		assertEquals("Unknown", db.getAllLaunches().get(0).getPayload());
 	}
 
+	/**
+	 * Purpose: Rows with too few fields or a non-number cost are skipped, and the good row still loads.
+	 */
 	@Test
 	void badRowsAreSkippedAndGoodRowsStillLoad() throws Exception
 	{
@@ -119,6 +155,9 @@ class CSVManagerTest
 		assertEquals("Success", db.getAllLaunches().get(0).getStatus());
 	}
 
+	/**
+	 * Purpose: A file with only the header row adds no launches.
+	 */
 	@Test
 	void headerOnlyFileLoadsNothing() throws Exception
 	{
@@ -129,6 +168,9 @@ class CSVManagerTest
 		assertEquals(0, db.getAllLaunches().size());
 	}
 
+	/**
+	 * Purpose: Loading a file that does not exist throws FileNotFoundException.
+	 */
 	@Test
 	void missingFileThrowsFileNotFoundException()
 	{
@@ -136,7 +178,10 @@ class CSVManagerTest
 				() -> CSVManager.loadFromCSV("no_such_file.csv", db));
 	}
 	
-	// Builds a small list of launches to export
+	/**
+	 * Purpose: Builds a small list of two launches to export.
+	 * @return A new list of sample launches.
+	 */
 	private ArrayList<Launch> sampleLaunches()
 	{
 		ArrayList<Launch> list = new ArrayList<Launch>();
@@ -147,6 +192,9 @@ class CSVManagerTest
 		return list;
 	}
 
+	/**
+	 * Purpose: Exporting writes each launch on its own line using toString.
+	 */
 	@Test
 	void exportWritesOneLinePerLaunch() throws Exception
 	{
@@ -162,6 +210,9 @@ class CSVManagerTest
 		assertEquals(list.get(1).toString(), lines.get(1));
 	}
 
+	/**
+	 * Purpose: Exporting to the same file twice replaces the old contents.
+	 */
 	@Test
 	void exportTwiceOverwritesInsteadOfAppending() throws Exception
 	{
@@ -181,6 +232,9 @@ class CSVManagerTest
 		assertEquals(smaller.get(0).toString(), lines.get(0));
 	}
 
+	/**
+	 * Purpose: Exporting into a folder that does not exist returns false.
+	 */
 	@Test
 	void exportToInvalidPathReturnsFalse()
 	{
@@ -190,6 +244,9 @@ class CSVManagerTest
 		assertFalse(CSVManager.exportToFile(sampleLaunches(), badPath));
 	}
 
+	/**
+	 * Purpose: Exporting an empty list still succeeds and creates an empty file.
+	 */
 	@Test
 	void exportEmptyListCreatesEmptyFile() throws Exception
 	{
@@ -199,5 +256,17 @@ class CSVManagerTest
 
 		assertTrue(saved);
 		assertEquals(0, Files.readAllLines(Path.of(path)).size());
+	}
+
+	/**
+	 * Purpose: A null list or a null file name returns false instead of crashing.
+	 */
+	@Test
+	void exportNullListOrFileNameReturnsFalse()
+	{
+		String path = tempDir.resolve("null.txt").toString();
+
+		assertFalse(CSVManager.exportToFile(null, path));
+		assertFalse(CSVManager.exportToFile(sampleLaunches(), null));
 	}
 }
