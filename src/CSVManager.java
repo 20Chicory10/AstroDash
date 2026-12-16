@@ -28,9 +28,10 @@ import java.util.Scanner;
 public class CSVManager
 {
 	/**
-	 * Purpose: Constructs a CSVManager. (No fields to initialize)
+	 * Purpose: Prevents CSVManager objects from being created. Every method is
+	 * static, so the class is used as CSVManager.loadFromCSV(...) instead.
 	 */
-	public CSVManager()
+	private CSVManager()
 	{
 	}
 	
@@ -143,14 +144,21 @@ public class CSVManager
 	
 	/**
 	 * Purpose: Writes a list of launches to a text file, one launch per line.
-	 * If the file already exists, it is overwritten. If the file cannot be
-	 * written, an error message is printed.
+	 * If the file already exists, it is overwritten. If the list or file name is
+	 * null, or the file cannot be written, nothing is saved and false is returned.
 	 * @param list The Launch objects to write.
 	 * @param filename The path of the text file to write to.
 	 * @return true if the file was written successfully, false otherwise.
 	 */
-	static boolean exportToFile(ArrayList<Launch> list, String filename)
+	public static boolean exportToFile(ArrayList<Launch> list, String filename)
 	{
+//		Nothing to write, or nowhere to write it
+		if (list == null || filename == null)
+		{
+			return false;
+		}
+
+
 //		Declared before the try so the finally block can see it
 		PrintWriter outputFileWriter = null;
 		try
@@ -163,9 +171,9 @@ public class CSVManager
 			}
 			return true;
 		}
-		catch (IOException | NullPointerException e)
+		catch (IOException e)
 		{
-//			Bad path, unwritable file, or a null list/filename
+//			Bad path or unwritable file
 			System.err.println("Can't write to file " + e);
 			return false;
 		}

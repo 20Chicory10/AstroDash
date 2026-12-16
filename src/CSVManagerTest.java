@@ -200,4 +200,13 @@ class CSVManagerTest
 		assertTrue(saved);
 		assertEquals(0, Files.readAllLines(Path.of(path)).size());
 	}
+
+	@Test
+	void exportNullListOrFileNameReturnsFalse()
+	{
+		String path = tempDir.resolve("null.txt").toString();
+
+		assertFalse(CSVManager.exportToFile(null, path));
+		assertFalse(CSVManager.exportToFile(sampleLaunches(), null));
+	}
 }
